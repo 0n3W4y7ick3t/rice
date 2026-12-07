@@ -92,8 +92,17 @@ hl.config({
 -- No persistent=true on 1-9 so the bar lists only occupied workspaces.
 
 -- Scratchpads (dwm's spterm/spcalc)
-hl.workspace_rule({ workspace = "special:spterm", on_created_empty = term .. " --class spterm" })
-hl.workspace_rule({ workspace = "special:spcalc", on_created_empty = term .. " --class spcalc -e bc -lq" })
+-- on_created_empty is deprecated since 0.57; spawn from the event instead
+local scratchpads = {
+    ["special:spterm"] = term .. " --class spterm",
+    ["special:spcalc"] = term .. " --class spcalc -e bc -lq",
+}
+hl.on("workspace.created", function(ws)
+    local cmd = scratchpads[ws.name]
+    if cmd and ws.is_empty then
+        hl.exec_cmd(cmd, { workspace = ws.name })
+    end
+end)
 hl.window_rule({ match = { class = "^(spterm)$" }, float = true, center = true, size = { 1150, 720 } })
 hl.window_rule({ match = { class = "^(spcalc)$" }, float = true, center = true, size = { 480, 420 } })
 hl.window_rule({ match = { class = "^(floatterm)$" }, float = true })
